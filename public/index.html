@@ -1,0 +1,1417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pipeline</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap');
+
+:root {
+  --bg: #0a0a0f;
+  --surface: #13131a;
+  --surface2: #1a1a24;
+  --surface3: #20202e;
+  --border: #1e1e2e;
+  --border2: #2a2a3e;
+  --text: #e8e8f0;
+  --muted: #5a5a7a;
+  --accent: #7c6af7;
+  --green: #3dd68c;
+  --yellow: #f7c948;
+  --red: #f76c6c;
+  --orange: #f79548;
+  --blue: #4ab4f7;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  font-family: 'DM Mono', monospace;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+}
+
+/* ── NAV ── */
+nav {
+  position: sticky; top: 0; z-index: 100;
+  display: flex; align-items: center; gap: 18px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 0 28px; height: 54px;
+}
+.brand {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800; font-size: 18px;
+  color: var(--accent); margin-right: 18px;
+  white-space: nowrap;
+}
+.tab-btn {
+  background: none; border: none; color: var(--muted);
+  font-family: 'DM Mono', monospace; font-size: 13px;
+  padding: 8px 14px; cursor: pointer; border-radius: 6px;
+  transition: all .15s;
+}
+.tab-btn:hover { color: var(--text); background: var(--surface2); }
+.tab-btn.active { color: var(--accent); background: var(--surface2); }
+
+/* ── PAGES ── */
+.page { display: none; padding: 28px; max-width: 1400px; margin: 0 auto; animation: fadeIn .25s; }
+.page.active { display: block; }
+
+@keyframes fadeIn { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
+
+/* ── TYPOGRAPHY ── */
+h2 { font-family:'Syne',sans-serif; font-size:26px; font-weight:700; margin-bottom:4px; }
+h3 { font-family:'Syne',sans-serif; font-size:18px; font-weight:600; margin-bottom:10px; }
+.subtitle { color:var(--muted); font-size:12px; margin-bottom:18px; }
+
+/* ── CARDS / SURFACES ── */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 18px;
+  margin-bottom: 14px;
+}
+
+/* ── INPUTS ── */
+input[type="text"], input[type="number"], input[type="date"], textarea, select {
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  color: var(--text);
+  font-family: 'DM Mono', monospace;
+  font-size: 12px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  outline: none;
+  transition: border .15s;
+}
+input:focus, textarea:focus, select:focus { border-color: var(--accent); }
+textarea { resize: vertical; }
+
+/* ── BUTTONS ── */
+.btn {
+  font-family: 'DM Mono', monospace;
+  font-size: 12px;
+  padding: 8px 16px;
+  border: none; border-radius: 6px;
+  cursor: pointer; transition: all .15s;
+}
+.btn-accent { background: var(--accent); color: #fff; }
+.btn-accent:hover { filter: brightness(1.15); }
+.btn-green { background: var(--green); color: #000; }
+.btn-green:hover { filter: brightness(1.15); }
+.btn-red { background: var(--red); color: #fff; }
+.btn-red:hover { filter: brightness(1.15); }
+.btn-ghost {
+  background: var(--surface2); color: var(--text);
+  border: 1px solid var(--border2);
+}
+.btn-ghost:hover { background: var(--surface3); }
+.btn-sm { padding: 5px 10px; font-size: 11px; }
+
+/* ── PILLS ── */
+.pill {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 99px;
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 18px;
+  vertical-align: middle;
+}
+.pill-green { background: rgba(61,214,140,.15); color: var(--green); }
+.pill-yellow { background: rgba(247,201,72,.15); color: var(--yellow); }
+.pill-red { background: rgba(247,108,108,.15); color: var(--red); }
+.pill-orange { background: rgba(247,149,72,.15); color: var(--orange); }
+.pill-accent { background: rgba(124,106,247,.15); color: var(--accent); }
+.pill-blue { background: rgba(74,180,247,.15); color: var(--blue); }
+.pill-solid-green { background: var(--green); color: #000; }
+.pill-solid-red { background: var(--red); color: #fff; }
+.pill-solid-yellow { background: var(--yellow); color: #000; }
+.pill-solid-orange { background: var(--orange); color: #000; }
+
+/* ── ACCT LINK ── */
+.acct-link {
+  color: var(--accent);
+  cursor: pointer;
+  text-decoration: none;
+  transition: color .15s;
+}
+.acct-link:hover { color: var(--blue); text-decoration: underline; }
+
+/* ── TOAST ── */
+#toast-container {
+  position: fixed; bottom: 20px; right: 20px;
+  z-index: 9999; display: flex; flex-direction: column; gap: 8px;
+}
+.toast {
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  color: var(--text);
+  font-family: 'DM Mono', monospace;
+  font-size: 12px;
+  padding: 10px 18px;
+  border-radius: 8px;
+  animation: fadeIn .2s;
+  max-width: 320px;
+}
+
+/* ── MODAL ── */
+.modal-overlay {
+  display: none;
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,.65);
+  z-index: 500;
+  align-items: center;
+  justify-content: center;
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: 12px;
+  padding: 28px;
+  min-width: 380px;
+  max-width: 480px;
+  width: 100%;
+  animation: fadeIn .2s;
+}
+.modal h3 { margin-bottom: 16px; }
+.modal label { display:block; font-size:11px; color:var(--muted); margin-bottom:4px; margin-top:12px; }
+.modal input, .modal select { width:100%; }
+.modal-actions { display:flex; gap:8px; margin-top:20px; justify-content:flex-end; }
+
+/* ═══════════════════ TAB 1: PROSPECT TRACKER ═══════════════════ */
+.add-form { display:flex; gap:8px; margin-bottom:18px; flex-wrap:wrap; }
+.add-form input { flex:1; min-width:140px; }
+
+.stats-row { display:flex; gap:18px; margin-bottom:18px; flex-wrap:wrap; }
+.stat-box {
+  background: var(--surface2);
+  border-radius: 8px;
+  padding: 10px 18px;
+  font-size: 12px;
+  display: flex; gap: 8px; align-items: center;
+}
+.stat-box .stat-val { font-weight: 700; font-family:'Syne',sans-serif; font-size:16px; }
+
+.prospect-grid { width:100%; }
+.pg-header, .pg-row {
+  display: grid;
+  grid-template-columns: 180px 1fr 70px 90px 90px 36px;
+  gap: 8px;
+  align-items: center;
+  padding: 8px 12px;
+}
+.pg-header {
+  font-size:11px; color:var(--muted); text-transform:uppercase;
+  border-bottom:1px solid var(--border);
+}
+.pg-row {
+  border-bottom:1px solid var(--border);
+  font-size:12px;
+  animation: fadeIn .2s;
+}
+.pg-row:hover { background: var(--surface2); }
+.bar-track {
+  height: 22px;
+  background: var(--surface3);
+  border-radius: 6px;
+  overflow: hidden;
+  position: relative;
+}
+.bar-fill {
+  height: 100%;
+  border-radius: 6px;
+  transition: width .3s;
+  display: flex; align-items: center; justify-content: flex-end;
+  padding-right: 6px;
+  font-size: 10px; font-weight: 600; color: #000;
+  min-width: 0;
+}
+.weeks-badge { font-size:11px; }
+.ctrl-btns { display:flex; gap:4px; }
+.ctrl-btns button {
+  width:28px; height:28px; border:none; border-radius:6px;
+  font-size:14px; cursor:pointer; display:flex; align-items:center; justify-content:center;
+  background:var(--surface2); color:var(--text); transition:.15s;
+}
+.ctrl-btns button:hover { background:var(--surface3); }
+.del-btn { background:none; border:none; color:var(--muted); cursor:pointer; font-size:14px; }
+.del-btn:hover { color:var(--red); }
+
+.legend { display:flex; gap:16px; margin:14px 0; font-size:11px; color:var(--muted); }
+.legend-dot { width:10px; height:10px; border-radius:50%; display:inline-block; margin-right:4px; vertical-align:middle; }
+
+/* ── TO-ADD ── */
+.to-add-section { margin-top:28px; }
+.ta-row {
+  display:flex; gap:8px; align-items:center;
+  padding:8px 0; border-bottom:1px solid var(--border);
+  font-size:12px; animation: fadeIn .2s;
+}
+
+/* ═══════════════════ TAB 2: ANALYTICS ═══════════════════ */
+.two-col { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+@media(max-width:900px){ .two-col{grid-template-columns:1fr;} }
+
+.master-row {
+  display:grid;
+  grid-template-columns: 28px 160px 1fr 50px 60px 44px 80px;
+  gap:6px; align-items:center;
+  padding:7px 10px; font-size:12px;
+  border-bottom:1px solid var(--border);
+}
+.master-row:hover { background:var(--surface2); }
+
+.heat-track {
+  height:8px; background:var(--surface3); border-radius:4px; overflow:hidden;
+}
+.heat-fill { height:100%; border-radius:4px; }
+
+.folder-item {
+  padding:12px 14px;
+  background:var(--surface2);
+  border-radius:8px;
+  margin-bottom:8px;
+  cursor:pointer;
+  border:1px solid var(--border);
+  transition:.15s;
+}
+.folder-item:hover { border-color:var(--accent); }
+
+.wk-card {
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:10px;
+  margin-bottom:12px;
+  animation: fadeIn .2s;
+}
+.wk-card-header {
+  display:flex; justify-content:space-between; align-items:center;
+  padding:12px 16px; cursor:pointer;
+}
+.wk-card-header:hover { background:var(--surface2); border-radius:10px; }
+.wk-card-body { display:none; padding:0 16px 16px; }
+.wk-card-body.open { display:block; }
+.wk-card-body .field-group { margin-bottom:14px; }
+.wk-card-body .field-group label {
+  display:block; font-size:10px; color:var(--muted);
+  text-transform:uppercase; margin-bottom:4px;
+}
+.wk-card-body .field-group input,
+.wk-card-body .field-group textarea,
+.wk-card-body .field-group select { width:100%; }
+.zi-grid {
+  display:grid; grid-template-columns:1fr 1fr; gap:8px;
+}
+.zi-item {
+  display:flex; gap:6px; align-items:center; font-size:11px;
+}
+.zi-item label { margin:0; min-width:0; flex:1; }
+.zi-item input { width:60px; }
+.section-label {
+  font-size:11px; text-transform:uppercase; color:var(--muted);
+  margin:12px 0 6px; padding-bottom:4px; border-bottom:1px solid var(--border);
+}
+
+.oss-check {
+  width:18px; height:18px; border-radius:4px;
+  border:2px solid var(--muted);
+  display:inline-flex; align-items:center; justify-content:center;
+  cursor:pointer; font-size:12px; transition:.15s;
+}
+.oss-check.checked { border-color:var(--blue); background:var(--blue); color:#000; }
+
+/* ═══════════════════ TAB 3: HOT LEADS ═══════════════════ */
+.hl-header { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:18px; }
+.hl-scroll { overflow-x:auto; border:1px solid var(--border); border-radius:10px; }
+
+.hl-table {
+  min-width:1800px; width:100%;
+  border-collapse:collapse; font-size:11px;
+}
+.hl-table thead th {
+  background:var(--surface2);
+  padding:10px 8px;
+  text-align:left;
+  font-size:10px;
+  color:var(--muted);
+  text-transform:uppercase;
+  white-space:nowrap;
+  position:sticky; top:0; z-index:2;
+  border-bottom:1px solid var(--border2);
+}
+.hl-table thead th:nth-child(1),
+.hl-table thead th:nth-child(2) {
+  position:sticky; z-index:3; background:var(--surface2);
+}
+.hl-table thead th:nth-child(1){ left:0; min-width:130px; }
+.hl-table thead th:nth-child(2){ left:130px; min-width:130px; }
+
+.hl-table tbody td {
+  padding:8px; vertical-align:middle;
+  border-bottom:1px solid var(--border);
+  background:var(--surface);
+}
+.hl-table tbody td:nth-child(1),
+.hl-table tbody td:nth-child(2) {
+  position:sticky; z-index:1; background:var(--surface);
+}
+.hl-table tbody td:nth-child(1){ left:0; min-width:130px; }
+.hl-table tbody td:nth-child(2){ left:130px; min-width:130px; border-right:1px solid var(--border2); }
+
+.hl-table tbody tr:hover td { background:var(--surface2); }
+
+.hl-table input[type="text"],
+.hl-table input[type="date"],
+.hl-table select {
+  padding:4px 6px; font-size:11px; width:100%; min-width:70px;
+}
+.hl-table select { min-width:80px; }
+
+.tp-group-header {
+  text-align:center !important;
+  border-left:2px solid var(--border2) !important;
+  font-weight:600; color:var(--accent) !important;
+}
+.tp-cell { border-left:1px solid var(--border); }
+.tp-cell:first-of-type { border-left:2px solid var(--border2); }
+
+.tp-status-pill {
+  display:inline-block;
+  padding:2px 8px;
+  border-radius:99px;
+  font-size:10px;
+  font-weight:500;
+  white-space:nowrap;
+}
+
+/* ═══════════════════ TAB 4: ACCOUNT INFO ═══════════════════ */
+.ai-search { width:100%; margin-bottom:14px; }
+.ai-row {
+  display:flex; gap:12px; align-items:center;
+  padding:10px 14px; border-bottom:1px solid var(--border);
+  cursor:pointer; transition:.15s; border-radius:6px;
+}
+.ai-row:hover { background:var(--surface2); }
+.ai-logo {
+  width:36px; height:36px; border-radius:8px;
+  object-fit:contain; background:var(--surface3);
+  display:flex; align-items:center; justify-content:center;
+  font-family:'Syne',sans-serif; font-weight:700; font-size:16px;
+  color:var(--accent); flex-shrink:0;
+  overflow:hidden;
+}
+.ai-logo img { width:100%; height:100%; object-fit:contain; }
+.ai-name { flex:1; font-size:13px; }
+.ai-pills { display:flex; gap:4px; flex-wrap:wrap; }
+
+/* detail */
+.ai-detail-header { display:flex; gap:18px; align-items:center; margin-bottom:24px; }
+.ai-detail-logo {
+  width:60px; height:60px; border-radius:12px;
+  background:var(--surface3);
+  display:flex; align-items:center; justify-content:center;
+  font-family:'Syne',sans-serif; font-weight:800; font-size:28px;
+  color:var(--accent); overflow:hidden; flex-shrink:0;
+}
+.ai-detail-logo img { width:100%; height:100%; object-fit:contain; }
+
+.intel-section { margin-bottom:24px; }
+.intel-section h3 { font-size:15px; margin-bottom:10px; }
+.intel-item {
+  display:flex; justify-content:space-between; align-items:center;
+  padding:6px 0; border-bottom:1px solid var(--border); font-size:12px;
+}
+.intel-label { color:var(--muted); }
+.intel-week-tag { font-size:10px; color:var(--muted); margin-left:6px; }
+.signal-block {
+  background:var(--surface2); border-radius:8px; padding:12px; margin-bottom:8px;
+}
+.signal-block .week-tag { font-size:10px; color:var(--accent); margin-bottom:4px; }
+.signal-block p { font-size:12px; white-space:pre-wrap; }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="brand">⚡ Pipeline</div>
+  <button class="tab-btn active" onclick="switchTab('p1',this)" data-tab="p1">Prospect Tracker</button>
+  <button class="tab-btn" onclick="switchTab('p2',this)" data-tab="p2">Analytics &amp; Intent</button>
+  <button class="tab-btn" onclick="switchTab('p3',this)" data-tab="p3">Hot Leads</button>
+  <button class="tab-btn" onclick="switchTab('p4',this)" data-tab="p4">Account Info</button>
+</nav>
+
+<!-- ═══════════════════ TAB 1 ═══════════════════ -->
+<div class="page active" id="p1">
+  <h2>Prospect Tracker</h2>
+  <div class="subtitle" id="p1-sub">0 accounts</div>
+
+  <div class="stats-row">
+    <div class="stat-box">Max Pipeline <span class="stat-val" style="color:var(--accent)">150</span></div>
+    <div class="stat-box">Used / week <span class="stat-val" style="color:var(--red)">-15</span></div>
+    <div class="stat-box">Total <span class="stat-val" id="p1-total" style="color:var(--green)">0</span></div>
+  </div>
+
+  <div class="add-form">
+    <input type="text" id="add-name" placeholder="Company name">
+    <input type="number" id="add-count" placeholder="Pipeline count" min="0">
+    <button class="btn btn-accent" onclick="addProspect()">Add Company</button>
+  </div>
+
+  <div class="prospect-grid">
+    <div class="pg-header">
+      <span>Account</span><span>Pipeline</span><span>Count</span><span>Weeks Left</span><span>+/-15</span><span></span>
+    </div>
+    <div id="p1-rows"></div>
+  </div>
+
+  <div class="legend">
+    <span><span class="legend-dot" style="background:var(--green)"></span> Healthy (6+ wks)</span>
+    <span><span class="legend-dot" style="background:var(--yellow)"></span> Watch (3-5 wks)</span>
+    <span><span class="legend-dot" style="background:var(--red)"></span> Re-prospect (≤2 wks)</span>
+  </div>
+
+  <div class="to-add-section">
+    <h3>📋 To-Add List</h3>
+    <div class="add-form">
+      <input type="text" id="ta-name" placeholder="Company name">
+      <input type="text" id="ta-note" placeholder="Notes">
+      <button class="btn btn-ghost" onclick="addToAdd()">+ Add</button>
+    </div>
+    <div id="ta-rows"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════ TAB 2 ═══════════════════ -->
+<div class="page" id="p2">
+  <!-- MAIN DASHBOARD VIEW -->
+  <div id="dv-main">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:18px">
+      <div><h2>Analytics &amp; Hot Intent</h2><div class="subtitle">Unified signal tracking</div></div>
+      <button class="btn btn-accent" onclick="openNewWeekModal()">+ New Week</button>
+    </div>
+    <div class="two-col">
+      <div class="card">
+        <h3>🎯 Targeted Accounts</h3>
+        <div id="master-panel"></div>
+      </div>
+      <div class="card">
+        <h3>📁 Weekly Reports</h3>
+        <div id="week-folders"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- WEEK DETAIL VIEW -->
+  <div id="dv-week" style="display:none">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:18px">
+      <div>
+        <button class="btn btn-ghost btn-sm" onclick="closeWeekDetail()" style="margin-bottom:8px">← Back</button>
+        <h2 id="wk-title"></h2>
+        <div class="subtitle" id="wk-date"></div>
+      </div>
+      <button class="btn btn-red btn-sm" id="wk-del-btn">Delete Week</button>
+    </div>
+    <div class="add-form" style="margin-bottom:14px">
+      <input type="text" id="wk-add-acct" placeholder="Add account to this week">
+      <button class="btn btn-accent btn-sm" onclick="addAccountToWeek()">+ Add</button>
+    </div>
+    <div id="wk-cards"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════ TAB 3 ═══════════════════ -->
+<div class="page" id="p3">
+  <div class="hl-header">
+    <div><h2>Hot Leads</h2><div class="subtitle" id="hl-sub">0 leads</div></div>
+    <button class="btn btn-accent" onclick="openAddLeadModal()">+ Add Lead</button>
+  </div>
+  <div class="hl-scroll">
+    <table class="hl-table">
+      <thead id="hl-thead"></thead>
+      <tbody id="hl-tbody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ═══════════════════ TAB 4 ═══════════════════ -->
+<div class="page" id="p4">
+  <!-- LIST VIEW -->
+  <div id="ai-list-view">
+    <h2>Account Info</h2>
+    <div class="subtitle">All accounts across Prospect Tracker and Analytics</div>
+    <input type="text" class="ai-search" id="ai-search" placeholder="Search accounts..." oninput="renderAccountList()">
+    <div id="ai-list"></div>
+  </div>
+  <!-- DETAIL VIEW -->
+  <div id="ai-detail-view" style="display:none"></div>
+</div>
+
+<!-- ═══════════════════ MODALS ═══════════════════ -->
+<div class="modal-overlay" id="modal-new-week">
+  <div class="modal">
+    <h3>📁 New Week</h3>
+    <label>Label</label>
+    <input type="text" id="nw-label" placeholder="e.g. Week 12">
+    <label>Date</label>
+    <input type="date" id="nw-date">
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('modal-new-week')">Cancel</button>
+      <button class="btn btn-accent" onclick="createWeek()">Create</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-add-lead">
+  <div class="modal">
+    <h3>🔥 Add Hot Lead</h3>
+    <label>Name</label>
+    <input type="text" id="al-name" placeholder="Person name">
+    <label>Company</label>
+    <input type="text" id="al-company" placeholder="Company">
+    <label>Title / Status</label>
+    <input type="text" id="al-title" placeholder="e.g. Referral, MQL">
+    <label>Reason Why</label>
+    <textarea id="al-reason" placeholder="Why is this a hot lead?" rows="3"></textarea>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('modal-add-lead')">Cancel</button>
+      <button class="btn btn-accent" onclick="createLead()">Create</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast-container"></div>
+
+<script>
+/* ═══════════════════ DATA ═══════════════════ */
+let data = { prospects: [], toAdd: [], weeks: [], accountNotes: {}, hotLeads: [] };
+
+async function loadData() {
+  try {
+    const res = await fetch('/api/data');
+    const json = await res.json();
+    data.prospects = json.prospects || [];
+    data.toAdd = json.toAdd || [];
+    data.weeks = json.weeks || [];
+    data.accountNotes = json.accountNotes || {};
+    data.hotLeads = json.hotLeads || [];
+  } catch(e) {
+    console.warn('API unavailable, using empty data');
+  }
+  renderAll();
+}
+
+async function saveKey(key) {
+  const maxRetries = 3;
+  for (let attempt = 1; attempt <= maxRetries; attempt++) {
+    try {
+      const res = await fetch('/api/data/' + key, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ value: data[key] })
+      });
+      if (!res.ok) throw new Error('Status ' + res.status);
+      updateSaveIndicator(true);
+      return;
+    } catch(e) {
+      console.warn(`Save failed for ${key} (attempt ${attempt}):`, e);
+      if (attempt < maxRetries) {
+        await new Promise(r => setTimeout(r, 500 * attempt));
+      } else {
+        updateSaveIndicator(false);
+        toast('⚠ SAVE FAILED for ' + key + '. Check connection.');
+      }
+    }
+  }
+}
+
+function updateSaveIndicator(ok) {
+  let dot = document.getElementById('save-indicator');
+  if (!dot) {
+    dot = document.createElement('div');
+    dot.id = 'save-indicator';
+    dot.style.cssText = 'position:fixed;top:18px;right:28px;z-index:999;font-size:11px;display:flex;align-items:center;gap:6px;';
+    document.body.appendChild(dot);
+  }
+  if (ok) {
+    dot.innerHTML = '<span style="width:8px;height:8px;border-radius:50%;background:var(--green);display:inline-block"></span><span style="color:var(--muted)">Saved</span>';
+  } else {
+    dot.innerHTML = '<span style="width:8px;height:8px;border-radius:50%;background:var(--red);display:inline-block;animation:pulse 1s infinite"></span><span style="color:var(--red)">Not saved!</span>';
+  }
+  if (ok) setTimeout(() => { dot.innerHTML = ''; }, 2000);
+}
+
+/* ═══════════════════ UTIL ═══════════════════ */
+function weeksLeft(count) { return Math.floor(count / 15); }
+function barColor(wks) { return wks >= 6 ? 'var(--green)' : wks >= 3 ? 'var(--yellow)' : 'var(--red)'; }
+function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+function escAttr(s) { return String(s).replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/"/g,'\\"'); }
+
+function toast(msg) {
+  const d = document.createElement('div');
+  d.className = 'toast';
+  d.textContent = msg;
+  document.getElementById('toast-container').appendChild(d);
+  setTimeout(() => d.remove(), 2500);
+}
+
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+/* ═══════════════════ NAV ═══════════════════ */
+function switchTab(id, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if (btn) btn.classList.add('active');
+  if (id === 'p1') renderProspects();
+  if (id === 'p2') renderAnalytics();
+  if (id === 'p3') renderHotLeads();
+  if (id === 'p4') { showAccountListView(); renderAccountList(); }
+}
+
+function renderAll() {
+  renderProspects();
+  renderToAdd();
+  renderAnalytics();
+  renderHotLeads();
+  renderAccountList();
+}
+
+/* ═══════════════════ TAB 1: PROSPECTS ═══════════════════ */
+function renderProspects() {
+  const c = document.getElementById('p1-rows');
+  const total = data.prospects.reduce((s,p) => s + p.count, 0);
+  document.getElementById('p1-sub').textContent = data.prospects.length + ' accounts';
+  document.getElementById('p1-total').textContent = total;
+  const maxCount = Math.max(150, ...data.prospects.map(p=>p.count));
+
+  const sorted = [...data.prospects].sort((a,b) => b.count - a.count);
+  c.innerHTML = sorted.map((p) => {
+    const i = data.prospects.indexOf(p);
+    const wks = weeksLeft(p.count);
+    const col = barColor(wks);
+    const pct = Math.min((p.count / maxCount) * 100, 100);
+    const wkLabel = wks <= 2 ? '🔴 Now!' : '~' + wks + ' wks';
+    const wkPill = wks <= 2 ? 'pill pill-red' : wks <= 5 ? 'pill pill-yellow' : 'pill pill-green';
+    return `<div class="pg-row">
+      <span class="acct-link" onclick="openAccountDetail('${escAttr(p.name)}')">${esc(p.name)}</span>
+      <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${col}">${p.count > 30 ? p.count : ''}</div></div>
+      <span>${p.count}</span>
+      <span class="${wkPill} weeks-badge">${wkLabel}</span>
+      <div class="ctrl-btns">
+        <button onclick="adjProspect(${i},15)" title="+15">+</button>
+        <button onclick="adjProspect(${i},-15)" title="-15">−</button>
+      </div>
+      <button class="del-btn" onclick="delProspect(${i})">✕</button>
+    </div>`;
+  }).join('');
+}
+
+function addProspect() {
+  const nameEl = document.getElementById('add-name');
+  const countEl = document.getElementById('add-count');
+  const name = nameEl.value.trim();
+  const count = parseInt(countEl.value) || 0;
+  if (!name) return toast('Enter a company name');
+  data.prospects.push({ name, count });
+  nameEl.value = ''; countEl.value = '';
+  saveKey('prospects');
+  renderProspects();
+  toast('Added ' + name);
+}
+
+function adjProspect(i, delta) {
+  data.prospects[i].count = Math.max(0, data.prospects[i].count + delta);
+  saveKey('prospects');
+  renderProspects();
+}
+
+function delProspect(i) {
+  const name = data.prospects[i].name;
+  data.prospects.splice(i, 1);
+  saveKey('prospects');
+  renderProspects();
+  toast('Removed ' + name);
+}
+
+/* ── TO-ADD ── */
+function renderToAdd() {
+  const c = document.getElementById('ta-rows');
+  c.innerHTML = data.toAdd.map((t,i) => `<div class="ta-row">
+    <span style="flex:1">${esc(t.name)}</span>
+    <span style="flex:1;color:var(--muted)">${esc(t.note||'')}</span>
+    <button class="btn btn-green btn-sm" onclick="promoteToAdd(${i})">↑ Promote</button>
+    <button class="del-btn" onclick="delToAdd(${i})">✕</button>
+  </div>`).join('');
+}
+
+function addToAdd() {
+  const nameEl = document.getElementById('ta-name');
+  const noteEl = document.getElementById('ta-note');
+  const name = nameEl.value.trim();
+  if (!name) return toast('Enter a name');
+  data.toAdd.push({ name, note: noteEl.value.trim() });
+  nameEl.value = ''; noteEl.value = '';
+  saveKey('toAdd');
+  renderToAdd();
+  toast('Added to list');
+}
+
+function promoteToAdd(i) {
+  const t = data.toAdd[i];
+  data.prospects.push({ name: t.name, count: 0 });
+  data.toAdd.splice(i, 1);
+  saveKey('prospects');
+  saveKey('toAdd');
+  renderProspects();
+  renderToAdd();
+  toast(t.name + ' promoted');
+}
+
+function delToAdd(i) {
+  data.toAdd.splice(i, 1);
+  saveKey('toAdd');
+  renderToAdd();
+}
+
+/* ═══════════════════ TAB 2: ANALYTICS ═══════════════════ */
+let currentWeekIdx = -1;
+
+function renderAnalytics() {
+  renderMasterPanel();
+  renderWeekFolders();
+}
+
+function getWeekAccounts() {
+  const map = {};
+  data.weeks.forEach(w => {
+    (w.accounts || []).forEach(a => {
+      if (!map[a.name]) map[a.name] = { visits: 0, oss: false, heat: 0 };
+      const v = parseInt(a.visits) || 0;
+      if (v > map[a.name].visits) map[a.name].visits = v;
+      if (a.oss === 'yes' || a.oss === true) map[a.name].oss = true;
+      let h = 0;
+      if (a.zoominfo) a.zoominfo.forEach(z => { h += (parseInt(z.score)||0) + (parseInt(z.strength)||0)*5; });
+      if (v > 0) h += v * 2;
+      if (a.oss === 'yes') h += 20;
+      if (a.nooksSignals && a.nooksSignals.trim()) h += 15;
+      map[a.name].heat += h;
+    });
+  });
+  return Object.entries(map).map(([name,d]) => ({ name, ...d })).sort((a,b) => b.heat - a.heat);
+}
+
+function renderMasterPanel() {
+  const accts = getWeekAccounts();
+  const maxHeat = Math.max(1, ...accts.map(a=>a.heat));
+  const mp = document.getElementById('master-panel');
+  if (!accts.length) { mp.innerHTML = '<div style="color:var(--muted);font-size:12px;padding:12px">No week data yet. Create a week and add accounts.</div>'; return; }
+  mp.innerHTML = accts.map((a,i) => {
+    const pct = (a.heat / maxHeat * 100).toFixed(0);
+    const heatCol = a.heat > maxHeat*0.66 ? 'var(--red)' : a.heat > maxHeat*0.33 ? 'var(--orange)' : 'var(--yellow)';
+    const statusPill = a.heat > maxHeat*0.66 ? '<span class="pill pill-red">hot</span>' :
+                       a.heat > maxHeat*0.33 ? '<span class="pill pill-orange">warm</span>' :
+                       '<span class="pill pill-accent">tracking</span>';
+    const ossEl = a.oss ? '<span class="oss-check checked">✓</span>' : '<span class="oss-check"></span>';
+    return `<div class="master-row">
+      <span style="color:var(--muted)">#${i+1}</span>
+      <span class="acct-link" onclick="openAccountDetail('${escAttr(a.name)}')">${esc(a.name)}</span>
+      <div class="heat-track"><div class="heat-fill" style="width:${pct}%;background:${heatCol}"></div></div>
+      <span style="font-size:11px">${a.heat}</span>
+      <span style="font-size:11px">👁 ${a.visits}</span>
+      ${ossEl}
+      ${statusPill}
+    </div>`;
+  }).join('');
+}
+
+function renderWeekFolders() {
+  const c = document.getElementById('week-folders');
+  if (!data.weeks.length) { c.innerHTML = '<div style="color:var(--muted);font-size:12px;padding:12px">No weeks yet.</div>'; return; }
+  c.innerHTML = data.weeks.map((w,i) => `<div class="folder-item" onclick="openWeekDetail(${i})">
+    <div style="font-size:13px;font-weight:600">${esc(w.label)}</div>
+    <div style="font-size:11px;color:var(--muted)">${esc(w.date||'')} · ${(w.accounts||[]).length} accounts</div>
+  </div>`).join('');
+}
+
+/* ── WEEK DETAIL ── */
+function openWeekDetail(idx) {
+  currentWeekIdx = idx;
+  document.getElementById('dv-main').style.display = 'none';
+  document.getElementById('dv-week').style.display = 'block';
+  renderWeekDetail();
+}
+
+function closeWeekDetail() {
+  document.getElementById('dv-main').style.display = '';
+  document.getElementById('dv-week').style.display = 'none';
+  currentWeekIdx = -1;
+  renderAnalytics();
+}
+
+function renderWeekDetail() {
+  const w = data.weeks[currentWeekIdx];
+  if (!w) return;
+  document.getElementById('wk-title').textContent = w.label;
+  document.getElementById('wk-date').textContent = w.date || '';
+  document.getElementById('wk-del-btn').onclick = () => { deleteWeek(currentWeekIdx); };
+
+  const ziSignals = ['VDI','AI','Remote Workspace','Cloud IDE / Integrated Dev Envs','K8s','Containerization'];
+  const c = document.getElementById('wk-cards');
+
+  c.innerHTML = (w.accounts || []).map((a,ai) => {
+    const zi = a.zoominfo || ziSignals.map(()=>({score:'',strength:''}));
+    return `<div class="wk-card">
+      <div class="wk-card-header" onclick="toggleWkCard(this)">
+        <span class="acct-link" onclick="event.stopPropagation();openAccountDetail('${escAttr(a.name)}')">${esc(a.name)}</span>
+        <span style="font-size:11px;color:var(--muted)">▼</span>
+      </div>
+      <div class="wk-card-body" id="wkb-${currentWeekIdx}-${ai}">
+        <div class="section-label">General Signals</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
+          <div class="field-group"><label>Strategic Direction</label><input type="text" value="${esc(a.strategy||'')}" data-field="strategy" data-wi="${currentWeekIdx}" data-ai="${ai}" onchange="updateWeekAcctField(this)"></div>
+          <div class="field-group"><label>WebSight Visits 2MO</label><input type="number" value="${esc(a.visits||'')}" data-field="visits" data-wi="${currentWeekIdx}" data-ai="${ai}" onchange="updateWeekAcctField(this)"></div>
+          <div class="field-group"><label>OSS</label><select data-field="oss" data-wi="${currentWeekIdx}" data-ai="${ai}" onchange="updateWeekAcctField(this)"><option value="">-</option><option value="yes" ${a.oss==='yes'?'selected':''}>Yes</option><option value="no" ${a.oss==='no'?'selected':''}>No</option></select></div>
+        </div>
+        <div class="section-label">Nooks Signals</div>
+        <div class="field-group"><label>Signals</label><textarea rows="4" data-field="nooksSignals" data-wi="${currentWeekIdx}" data-ai="${ai}" onchange="updateWeekAcctField(this)">${esc(a.nooksSignals||'')}</textarea></div>
+        <div class="field-group"><label>Notes</label><textarea rows="4" data-field="nooksNotes" data-wi="${currentWeekIdx}" data-ai="${ai}" onchange="updateWeekAcctField(this)">${esc(a.nooksNotes||'')}</textarea></div>
+        <div class="section-label">Job Postings</div>
+        <div class="field-group"><label>Employment</label><textarea rows="4" data-field="employment" data-wi="${currentWeekIdx}" data-ai="${ai}" onchange="updateWeekAcctField(this)">${esc(a.employment||'')}</textarea></div>
+        <div class="field-group"><label>Why in this economy??</label><textarea rows="4" data-field="whyEcon" data-wi="${currentWeekIdx}" data-ai="${ai}" onchange="updateWeekAcctField(this)">${esc(a.whyEcon||'')}</textarea></div>
+        <div class="section-label">ZoomInfo Intent</div>
+        <div class="zi-grid">${ziSignals.map((sig,si) => `<div class="zi-item">
+          <label>${esc(sig)}</label>
+          <input type="number" placeholder="Score" min="0" max="100" value="${esc((zi[si]&&zi[si].score)||'')}" data-field="zi-score" data-si="${si}" data-wi="${currentWeekIdx}" data-ai="${ai}" onchange="updateZiField(this)">
+          <input type="number" placeholder="Str" min="0" max="10" value="${esc((zi[si]&&zi[si].strength)||'')}" data-field="zi-strength" data-si="${si}" data-wi="${currentWeekIdx}" data-ai="${ai}" onchange="updateZiField(this)">
+        </div>`).join('')}</div>
+        <div style="margin-top:12px;display:flex;justify-content:space-between">
+          <button class="btn btn-accent btn-sm" onclick="saveWeekAcct(${currentWeekIdx},${ai})">Save</button>
+          <button class="del-btn" onclick="removeWeekAcct(${currentWeekIdx},${ai})">✕ Remove</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function toggleWkCard(header) {
+  const body = header.nextElementSibling;
+  body.classList.toggle('open');
+}
+
+function updateWeekAcctField(el) {
+  const wi = parseInt(el.dataset.wi);
+  const ai = parseInt(el.dataset.ai);
+  const field = el.dataset.field;
+  data.weeks[wi].accounts[ai][field] = el.value;
+}
+
+function updateZiField(el) {
+  const wi = parseInt(el.dataset.wi);
+  const ai = parseInt(el.dataset.ai);
+  const si = parseInt(el.dataset.si);
+  const f = el.dataset.field;
+  if (!data.weeks[wi].accounts[ai].zoominfo) {
+    data.weeks[wi].accounts[ai].zoominfo = Array(6).fill(null).map(()=>({score:'',strength:''}));
+  }
+  if (f === 'zi-score') data.weeks[wi].accounts[ai].zoominfo[si].score = el.value;
+  else data.weeks[wi].accounts[ai].zoominfo[si].strength = el.value;
+}
+
+function saveWeekAcct(wi, ai) {
+  saveKey('weeks');
+  renderMasterPanel();
+  toast('Saved');
+}
+
+function removeWeekAcct(wi, ai) {
+  data.weeks[wi].accounts.splice(ai, 1);
+  saveKey('weeks');
+  renderWeekDetail();
+  toast('Removed');
+}
+
+function addAccountToWeek() {
+  const el = document.getElementById('wk-add-acct');
+  const name = el.value.trim();
+  if (!name) return;
+  const ziSignals = ['VDI','AI','Remote Workspace','Cloud IDE / Integrated Dev Envs','K8s','Containerization'];
+  if (!data.weeks[currentWeekIdx].accounts) data.weeks[currentWeekIdx].accounts = [];
+  data.weeks[currentWeekIdx].accounts.push({
+    name,
+    strategy: '', visits: '', oss: '',
+    nooksSignals: '', nooksNotes: '',
+    employment: '', whyEcon: '',
+    zoominfo: ziSignals.map(() => ({ score: '', strength: '' }))
+  });
+  el.value = '';
+  saveKey('weeks');
+  renderWeekDetail();
+  toast('Added ' + name);
+}
+
+function deleteWeek(idx) {
+  data.weeks.splice(idx, 1);
+  saveKey('weeks');
+  closeWeekDetail();
+  toast('Week deleted');
+}
+
+/* ── NEW WEEK MODAL ── */
+function openNewWeekModal() {
+  document.getElementById('nw-label').value = '';
+  document.getElementById('nw-date').value = new Date().toISOString().split('T')[0];
+  openModal('modal-new-week');
+}
+
+function createWeek() {
+  const label = document.getElementById('nw-label').value.trim();
+  const date = document.getElementById('nw-date').value;
+  if (!label) return toast('Enter a label');
+  data.weeks.push({ label, date, accounts: [] });
+  saveKey('weeks');
+  closeModal('modal-new-week');
+  renderAnalytics();
+  toast('Week created');
+}
+
+/* ═══════════════════ TAB 3: HOT LEADS ═══════════════════ */
+const tpChannels = ['Phone','Email','LI','Text','Other'];
+const tpStatuses = ['','Meeting','Said no','No response','Rescheduling'];
+
+function statusPillClass(s) {
+  if (s === 'Meeting') return 'tp-status-pill pill-solid-green';
+  if (s === 'Said no') return 'tp-status-pill pill-solid-red';
+  if (s === 'No response') return 'tp-status-pill pill-solid-yellow';
+  if (s === 'Rescheduling') return 'tp-status-pill pill-solid-orange';
+  return '';
+}
+
+function titlePillClass(t) {
+  const tl = (t||'').toLowerCase();
+  if (tl.includes('referral')) return 'pill pill-green';
+  if (tl.includes('mql')) return 'pill pill-yellow';
+  return 'pill pill-accent';
+}
+
+function renderHotLeads() {
+  document.getElementById('hl-sub').textContent = data.hotLeads.length + ' leads';
+
+  const thead = document.getElementById('hl-thead');
+  thead.innerHTML = `<tr>
+    <th>Name</th><th>Company</th><th>Title / Status</th><th style="min-width:220px">Reason</th>
+    <th class="tp-group-header" colspan="4">TP1</th>
+    <th class="tp-group-header" colspan="4">TP2</th>
+    <th class="tp-group-header" colspan="4">TP3</th>
+    <th class="tp-group-header" colspan="4">TP4</th>
+    <th></th>
+  </tr>
+  <tr>
+    <th></th><th></th><th></th><th></th>
+    ${[1,2,3,4].map(() => '<th class="tp-cell">Channel</th><th>Date</th><th>Notes</th><th>Status</th>').join('')}
+    <th></th>
+  </tr>`;
+
+  const tbody = document.getElementById('hl-tbody');
+  tbody.innerHTML = data.hotLeads.map((l,li) => {
+    const tps = l.touchpoints || [{},{},{},{}];
+    while (tps.length < 4) tps.push({channel:'',date:'',notes:'',status:''});
+    return `<tr>
+      <td><span class="acct-link" onclick="openAccountDetail('${escAttr(l.company)}')">${esc(l.name)}</span></td>
+      <td><span class="acct-link" onclick="openAccountDetail('${escAttr(l.company)}')">${esc(l.company)}</span></td>
+      <td><span class="${titlePillClass(l.title)}">${esc(l.title||'')}</span></td>
+      <td><textarea rows="2" style="min-width:200px;resize:vertical" onblur="updateLeadField(${li},'reason',this.value)">${esc(l.reason||'')}</textarea></td>
+      ${tps.map((tp,ti) => `
+        <td class="tp-cell"><select onchange="updateTP(${li},${ti},'channel',this.value)">${tpChannels.map(ch => `<option value="${ch}" ${tp.channel===ch?'selected':''}>${ch}</option>`).join('')}<option value="" ${!tp.channel?'selected':''}>-</option></select></td>
+        <td><input type="date" value="${esc(tp.date||'')}" onchange="updateTP(${li},${ti},'date',this.value)"></td>
+        <td><input type="text" value="${esc(tp.notes||'')}" onblur="updateTP(${li},${ti},'notes',this.value)"></td>
+        <td><select onchange="updateTP(${li},${ti},'status',this.value)">${tpStatuses.map(s => `<option value="${esc(s)}" ${tp.status===s?'selected':''}>${s||'-'}</option>`).join('')}</select></td>
+      `).join('')}
+      <td><button class="del-btn" onclick="deleteLead(${li})">✕</button></td>
+    </tr>`;
+  }).join('');
+}
+
+function updateLeadField(li, field, val) {
+  data.hotLeads[li][field] = val;
+  saveKey('hotLeads');
+}
+
+function updateTP(li, ti, field, val) {
+  if (!data.hotLeads[li].touchpoints) data.hotLeads[li].touchpoints = [{},{},{},{}];
+  data.hotLeads[li].touchpoints[ti][field] = val;
+  saveKey('hotLeads');
+  // Re-render to update status pill styling.
+  renderHotLeads();
+}
+
+function deleteLead(li) {
+  const name = data.hotLeads[li].name;
+  data.hotLeads.splice(li, 1);
+  saveKey('hotLeads');
+  renderHotLeads();
+  toast('Removed ' + name);
+}
+
+function openAddLeadModal() {
+  ['al-name','al-company','al-title','al-reason'].forEach(id => document.getElementById(id).value = '');
+  openModal('modal-add-lead');
+}
+
+function createLead() {
+  const name = document.getElementById('al-name').value.trim();
+  const company = document.getElementById('al-company').value.trim();
+  if (!name || !company) return toast('Name and Company are required');
+  data.hotLeads.push({
+    id: 'hl_' + Date.now(),
+    name,
+    company,
+    title: document.getElementById('al-title').value.trim(),
+    reason: document.getElementById('al-reason').value.trim(),
+    touchpoints: [
+      { channel:'', date:'', notes:'', status:'' },
+      { channel:'', date:'', notes:'', status:'' },
+      { channel:'', date:'', notes:'', status:'' },
+      { channel:'', date:'', notes:'', status:'' }
+    ]
+  });
+  saveKey('hotLeads');
+  closeModal('modal-add-lead');
+  renderHotLeads();
+  toast('Lead added');
+}
+
+/* ═══════════════════ TAB 4: ACCOUNT INFO ═══════════════════ */
+const domainOverrides = {
+  'cisco': 'cisco.com', 'nvidia': 'nvidia.com', 'disney': 'disney.com',
+  'snowflake': 'snowflake.com', 'databricks': 'databricks.com', 'sofi': 'sofi.com',
+  'zoominfo': 'zoominfo.com', 'zillow': 'zillow.com', 'bill': 'bill.com',
+  'paypal': 'paypal.com', 'atlassian': 'atlassian.com', 'expedia': 'expedia.com',
+  'stripe': 'stripe.com', 'intel': 'intel.com', 'perplexity': 'perplexity.ai',
+  'thumbtack': 'thumbtack.com', 'optum': 'optum.com'
+};
+
+function guessDomain(name) {
+  const lower = name.toLowerCase().trim();
+  for (const [k,v] of Object.entries(domainOverrides)) {
+    if (lower.includes(k)) return v;
+  }
+  return lower.replace(/[^a-z0-9]/g, '') + '.com';
+}
+
+function logoHTML(name, size) {
+  const domain = guessDomain(name);
+  const s = size || 36;
+  const initial = (name[0] || '?').toUpperCase();
+  return `<div class="ai-logo" style="width:${s}px;height:${s}px;font-size:${Math.round(s*0.44)}px">
+    <img src="https://logo.clearbit.com/${domain}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'" style="width:100%;height:100%;object-fit:contain">
+    <span style="display:none;width:100%;height:100%;align-items:center;justify-content:center">${initial}</span>
+  </div>`;
+}
+
+function getAllAccounts() {
+  const map = {};
+  data.prospects.forEach(p => { if (!map[p.name]) map[p.name] = new Set(); map[p.name].add('Prospect'); });
+  data.weeks.forEach(w => (w.accounts||[]).forEach(a => { if (!map[a.name]) map[a.name] = new Set(); map[a.name].add('Analytics'); }));
+  data.toAdd.forEach(t => { if (!map[t.name]) map[t.name] = new Set(); map[t.name].add('To-Add'); });
+  data.hotLeads.forEach(l => { if (l.company) { if (!map[l.company]) map[l.company] = new Set(); map[l.company].add('Hot Lead'); } });
+  return Object.entries(map).map(([name,sources]) => ({ name, sources: [...sources] })).sort((a,b) => a.name.localeCompare(b.name));
+}
+
+function sourcePillClass(s) {
+  if (s === 'Prospect') return 'pill pill-green';
+  if (s === 'Analytics') return 'pill pill-accent';
+  if (s === 'To-Add') return 'pill pill-yellow';
+  if (s === 'Hot Lead') return 'pill pill-blue';
+  return 'pill';
+}
+
+function showAccountListView() {
+  document.getElementById('ai-list-view').style.display = '';
+  document.getElementById('ai-detail-view').style.display = 'none';
+}
+
+function renderAccountList() {
+  const q = (document.getElementById('ai-search').value || '').toLowerCase();
+  const accts = getAllAccounts().filter(a => a.name.toLowerCase().includes(q));
+  document.getElementById('ai-list').innerHTML = accts.map(a =>
+    `<div class="ai-row" onclick="openAccountDetail('${escAttr(a.name)}')">
+      ${logoHTML(a.name)}
+      <span class="ai-name">${esc(a.name)}</span>
+      <div class="ai-pills">${a.sources.map(s => `<span class="${sourcePillClass(s)}">${s}</span>`).join('')}</div>
+    </div>`
+  ).join('') || '<div style="color:var(--muted);padding:18px;font-size:12px">No accounts found.</div>';
+}
+
+/* ── DETAIL ── */
+function openAccountDetail(name) {
+  // Activate tab 4.
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('p4').classList.add('active');
+  document.querySelector('[data-tab="p4"]').classList.add('active');
+
+  document.getElementById('ai-list-view').style.display = 'none';
+  const dv = document.getElementById('ai-detail-view');
+  dv.style.display = 'block';
+
+  const allAccts = getAllAccounts();
+  const acct = allAccts.find(a => a.name === name) || { name, sources: [] };
+  const weekAccounts = getWeekAccountsForName(name);
+  const notes = data.accountNotes[name] || '';
+  const leads = data.hotLeads.filter(l => l.company === name);
+
+  // Determine OSS and visit count from latest week data.
+  let latestOss = false;
+  let latestVisits = 0;
+  weekAccounts.forEach(wa => {
+    if (wa.oss === 'yes') latestOss = true;
+    const v = parseInt(wa.visits) || 0;
+    if (v > latestVisits) latestVisits = v;
+  });
+
+  const ossBadge = latestOss ? '<span class="pill pill-blue" style="margin-left:6px">OSS ✓</span>' : '';
+  const visitBadge = latestVisits ? `<span style="margin-left:8px;font-size:12px;color:var(--muted)">👁 ${latestVisits}</span>` : '';
+
+  // Latest values panel.
+  const latestValues = getLatestValues(name);
+  // Nooks signals across weeks.
+  const nooksData = getChronologicalNooks(name);
+  // Job data across weeks.
+  const jobData = getChronologicalJobs(name);
+  // ZoomInfo latest.
+  const ziLatest = getLatestZoomInfo(name);
+  // Week snapshots.
+  const weekSnapshots = getWeekSnapshots(name);
+
+  const ziSignals = ['VDI','AI','Remote Workspace','Cloud IDE / Integrated Dev Envs','K8s','Containerization'];
+
+  dv.innerHTML = `
+    <button class="btn btn-ghost btn-sm" onclick="showAccountListView()" style="margin-bottom:12px">← Back</button>
+    <div class="ai-detail-header">
+      ${logoHTML(name, 60).replace('ai-logo','ai-detail-logo')}
+      <div>
+        <h2 style="margin-bottom:4px">${esc(name)}${ossBadge}${visitBadge}</h2>
+        <div class="ai-pills">${acct.sources.map(s => `<span class="${sourcePillClass(s)}">${s}</span>`).join('')}</div>
+      </div>
+    </div>
+
+    <div class="intel-section card">
+      <h3>📝 Account Notes</h3>
+      <textarea id="acct-notes-ta" rows="4" style="width:100%;margin-bottom:8px">${esc(notes)}</textarea>
+      <button class="btn btn-accent btn-sm" onclick="saveAccountNotes('${escAttr(name)}')">Save Notes</button>
+    </div>
+
+    <div class="intel-section card">
+      <h3>📊 Unified Intelligence</h3>
+      ${latestValues.length ? `<div style="margin-bottom:14px">
+        <div class="section-label">Latest Values</div>
+        ${latestValues.map(lv => `<div class="intel-item"><span class="intel-label">${esc(lv.label)}</span><span>${esc(lv.value)}<span class="intel-week-tag">${esc(lv.week)}</span></span></div>`).join('')}
+      </div>` : ''}
+      ${nooksData.length ? `<div style="margin-bottom:14px">
+        <div class="section-label">Nooks Signals</div>
+        ${nooksData.map(n => `<div class="signal-block"><div class="week-tag">${esc(n.week)}</div>${n.signals ? `<p><strong>Signals:</strong> ${esc(n.signals)}</p>` : ''}${n.notes ? `<p><strong>Notes:</strong> ${esc(n.notes)}</p>` : ''}</div>`).join('')}
+      </div>` : ''}
+      ${jobData.length ? `<div style="margin-bottom:14px">
+        <div class="section-label">Job Postings</div>
+        ${jobData.map(j => `<div class="signal-block"><div class="week-tag">${esc(j.week)}</div>${j.employment ? `<p><strong>Employment:</strong> ${esc(j.employment)}</p>` : ''}${j.whyEcon ? `<p><strong>Why:</strong> ${esc(j.whyEcon)}</p>` : ''}</div>`).join('')}
+      </div>` : ''}
+      ${ziLatest.length ? `<div style="margin-bottom:14px">
+        <div class="section-label">ZoomInfo Trends</div>
+        ${ziLatest.map((z,i) => `<div class="intel-item"><span class="intel-label">${esc(ziSignals[i]||'Signal '+(i+1))}</span><span>${z.score ? 'Score: '+z.score : '-'} / ${z.strength ? 'Str: '+z.strength : '-'}</span></div>`).join('')}
+      </div>` : ''}
+    </div>
+
+    ${leads.length ? `<div class="intel-section card">
+      <h3>🔥 Hot Leads</h3>
+      ${leads.map(l => `<div style="margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid var(--border)">
+        <div style="font-size:13px;font-weight:600">${esc(l.name)} <span class="${titlePillClass(l.title)}">${esc(l.title||'')}</span></div>
+        ${l.reason ? `<div style="font-size:11px;color:var(--muted);margin-top:2px">${esc(l.reason)}</div>` : ''}
+        <div style="display:flex;gap:12px;margin-top:6px;flex-wrap:wrap">${(l.touchpoints||[]).map((tp,ti) => {
+          if (!tp.channel && !tp.date && !tp.notes && !tp.status) return '';
+          const sPill = tp.status ? `<span class="${statusPillClass(tp.status)}">${esc(tp.status)}</span>` : '';
+          return `<div style="font-size:11px;background:var(--surface2);padding:6px 10px;border-radius:6px">
+            <strong>TP${ti+1}</strong> ${esc(tp.channel||'')} ${esc(tp.date||'')} ${sPill}
+            ${tp.notes ? '<br><span style="color:var(--muted)">' + esc(tp.notes) + '</span>' : ''}
+          </div>`;
+        }).join('')}</div>
+      </div>`).join('')}
+    </div>` : ''}
+
+    ${weekSnapshots.length ? `<div class="intel-section card">
+      <h3>📊 Weekly Signal History</h3>
+      ${weekSnapshots.map(ws => `<div class="signal-block">
+        <div class="week-tag">${esc(ws.weekLabel)} (${esc(ws.weekDate||'')})</div>
+        ${ws.strategy ? `<div class="intel-item"><span class="intel-label">Strategy</span><span>${esc(ws.strategy)}</span></div>` : ''}
+        ${ws.visits ? `<div class="intel-item"><span class="intel-label">Visits</span><span>${esc(ws.visits)}</span></div>` : ''}
+        ${ws.oss ? `<div class="intel-item"><span class="intel-label">OSS</span><span>${esc(ws.oss)}</span></div>` : ''}
+        ${ws.nooksSignals ? `<p style="font-size:11px;margin-top:4px"><strong>Nooks:</strong> ${esc(ws.nooksSignals)}</p>` : ''}
+        ${ws.nooksNotes ? `<p style="font-size:11px"><strong>Notes:</strong> ${esc(ws.nooksNotes)}</p>` : ''}
+        ${ws.employment ? `<p style="font-size:11px"><strong>Jobs:</strong> ${esc(ws.employment)}</p>` : ''}
+      </div>`).join('')}
+    </div>` : ''}
+  `;
+}
+
+function saveAccountNotes(name) {
+  const val = document.getElementById('acct-notes-ta').value;
+  data.accountNotes[name] = val;
+  saveKey('accountNotes');
+  toast('Notes saved');
+}
+
+function getWeekAccountsForName(name) {
+  const results = [];
+  data.weeks.forEach(w => {
+    (w.accounts || []).forEach(a => {
+      if (a.name === name) results.push(a);
+    });
+  });
+  return results;
+}
+
+function getLatestValues(name) {
+  const vals = [];
+  const fields = [
+    { key: 'strategy', label: 'Strategic Direction' },
+    { key: 'visits', label: 'WebSight Visits' },
+    { key: 'oss', label: 'OSS' }
+  ];
+  for (const f of fields) {
+    let latest = null;
+    let weekLabel = '';
+    // Iterate weeks in reverse (newest first).
+    for (let i = data.weeks.length - 1; i >= 0; i--) {
+      const w = data.weeks[i];
+      for (const a of (w.accounts || [])) {
+        if (a.name === name && a[f.key] && String(a[f.key]).trim()) {
+          latest = a[f.key];
+          weekLabel = w.label;
+          break;
+        }
+      }
+      if (latest) break;
+    }
+    if (latest) vals.push({ label: f.label, value: latest, week: weekLabel });
+  }
+  return vals;
+}
+
+function getChronologicalNooks(name) {
+  const results = [];
+  data.weeks.forEach(w => {
+    (w.accounts || []).forEach(a => {
+      if (a.name === name && ((a.nooksSignals && a.nooksSignals.trim()) || (a.nooksNotes && a.nooksNotes.trim()))) {
+        results.push({ week: w.label, signals: a.nooksSignals || '', notes: a.nooksNotes || '' });
+      }
+    });
+  });
+  return results;
+}
+
+function getChronologicalJobs(name) {
+  const results = [];
+  data.weeks.forEach(w => {
+    (w.accounts || []).forEach(a => {
+      if (a.name === name && ((a.employment && a.employment.trim()) || (a.whyEcon && a.whyEcon.trim()))) {
+        results.push({ week: w.label, employment: a.employment || '', whyEcon: a.whyEcon || '' });
+      }
+    });
+  });
+  return results;
+}
+
+function getLatestZoomInfo(name) {
+  for (let i = data.weeks.length - 1; i >= 0; i--) {
+    const w = data.weeks[i];
+    for (const a of (w.accounts || [])) {
+      if (a.name === name && a.zoominfo && a.zoominfo.some(z => z.score || z.strength)) {
+        return a.zoominfo;
+      }
+    }
+  }
+  return [];
+}
+
+function getWeekSnapshots(name) {
+  const results = [];
+  for (let i = data.weeks.length - 1; i >= 0; i--) {
+    const w = data.weeks[i];
+    for (const a of (w.accounts || [])) {
+      if (a.name === name) {
+        results.push({
+          weekLabel: w.label, weekDate: w.date,
+          strategy: a.strategy, visits: a.visits, oss: a.oss,
+          nooksSignals: a.nooksSignals, nooksNotes: a.nooksNotes,
+          employment: a.employment, whyEcon: a.whyEcon,
+          zoominfo: a.zoominfo
+        });
+      }
+    }
+  }
+  return results;
+}
+
+/* ═══════════════════ BACKUP ═══════════════════ */
+function exportData() {
+  const blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `pipeline-backup-${new Date().toISOString().split('T')[0]}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  toast('Backup downloaded');
+}
+
+function importData() {
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = '.json';
+  input.onchange = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const imported = JSON.parse(text);
+      if (!imported.prospects && !imported.weeks && !imported.hotLeads) {
+        toast('Invalid backup file');
+        return;
+      }
+      if (!confirm('This will replace ALL current data. Are you sure?')) return;
+      data = imported;
+      await fetch('/api/data', {
+        method: 'PUT',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify(data)
+      });
+      renderAll();
+      toast('Data restored from backup');
+    } catch(err) {
+      toast('Error reading file');
+    }
+  };
+  input.click();
+}
+
+/* ═══════════════════ INIT ═══════════════════ */
+document.addEventListener('DOMContentLoaded', loadData);
+</script>
+
+<!-- BACKUP FOOTER -->
+<div style="max-width:1400px;margin:60px auto 30px;padding:0 28px;border-top:1px solid var(--border);padding-top:24px;display:flex;align-items:center;justify-content:space-between;">
+  <div style="font-size:11px;color:var(--muted)">⚡ Pipeline · Data stored on Coder workspace</div>
+  <div style="display:flex;gap:10px;">
+    <button onclick="exportData()" style="background:var(--surface2);color:var(--muted);border:1px solid var(--border);font-family:'DM Mono',monospace;font-size:11px;padding:6px 14px;border-radius:6px;cursor:pointer;transition:all .15s;" onmouseover="this.style.color='var(--green)';this.style.borderColor='var(--green)'" onmouseout="this.style.color='var(--muted)';this.style.borderColor='var(--border)'">↓ Export Backup</button>
+    <button onclick="importData()" style="background:var(--surface2);color:var(--muted);border:1px solid var(--border);font-family:'DM Mono',monospace;font-size:11px;padding:6px 14px;border-radius:6px;cursor:pointer;transition:all .15s;" onmouseover="this.style.color='var(--accent)';this.style.borderColor='var(--accent)'" onmouseout="this.style.color='var(--muted)';this.style.borderColor='var(--border)'">↑ Import Backup</button>
+  </div>
+</div>
+
+</body>
+</html>
